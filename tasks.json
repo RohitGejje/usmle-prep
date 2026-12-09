@@ -4,56 +4,56 @@
     "title": "Create Supabase project",
     "description": "Create new Supabase project at supabase.com, note project URL, anon key, service role key",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.543Z",
-    "updatedAt": "2026-12-09T05:39:43.557Z"
+    "updatedAt": "2026-12-09T05:43:06.525304Z"
   },
   {
     "id": "usmle-1.2",
     "title": "Initialize git repository",
     "description": "git init, add remote, first commit with project structure",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.562Z",
-    "updatedAt": "2026-12-09T05:39:43.562Z"
+    "updatedAt": "2026-12-09T05:43:29.843199Z"
   },
   {
     "id": "usmle-1.3",
     "title": "Configure Vercel project",
     "description": "Connect GitHub repo to Vercel, add environment variables",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.563Z",
-    "updatedAt": "2026-12-09T05:39:43.563Z"
+    "updatedAt": "2026-12-09T05:43:06.525320Z"
   },
   {
     "id": "usmle-1.4",
     "title": "Set up CI/CD pipeline",
     "description": "GitHub Actions for lint, typecheck, test, build on push/PR",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "medium",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.565Z",
-    "updatedAt": "2026-12-09T05:39:43.565Z"
+    "updatedAt": "2026-12-09T05:43:06.525323Z"
   },
   {
     "id": "usmle-2.1",
