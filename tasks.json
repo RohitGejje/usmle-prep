@@ -4,14 +4,14 @@
     "title": "Create Supabase project",
     "description": "Create new Supabase project at supabase.com, note project URL, anon key, service role key",
     "assignee": "usmle-lead",
-    "status": "in_progress",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.543Z",
-    "updatedAt": "2026-12-09T05:43:06.525304Z"
+    "updatedAt": "2026-12-10T04:22:00Z"
   },
   {
     "id": "usmle-1.2",
@@ -32,35 +32,35 @@
     "title": "Configure Vercel project",
     "description": "Connect GitHub repo to Vercel, add environment variables",
     "assignee": "usmle-lead",
-    "status": "in_progress",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.563Z",
-    "updatedAt": "2026-12-09T05:43:06.525320Z"
+    "updatedAt": "2026-12-10T05:15:00Z"
   },
   {
     "id": "usmle-1.4",
     "title": "Set up CI/CD pipeline",
     "description": "GitHub Actions for lint, typecheck, test, build on push/PR",
     "assignee": "usmle-lead",
-    "status": "in_progress",
+    "status": "completed",
     "priority": "medium",
     "dependsOn": [],
     "metadata": {
       "phase": 1
     },
     "createdAt": "2026-12-09T05:39:43.565Z",
-    "updatedAt": "2026-12-09T05:43:06.525323Z"
+    "updatedAt": "2026-12-09T05:45:15.803576Z"
   },
   {
     "id": "usmle-2.1",
     "title": "Design database schema",
     "description": "Create Supabase migration files for all tables (users, questions, exam_sessions, exam_blocks, user_answers, performance_analytics)",
     "assignee": "usmle-db",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [
       "usmle-1.1"
@@ -69,14 +69,14 @@
       "phase": 2
     },
     "createdAt": "2026-12-09T05:39:43.566Z",
-    "updatedAt": "2026-12-09T05:39:43.566Z"
+    "updatedAt": "2026-12-10T05:15:00.000Z"
   },
   {
     "id": "usmle-2.2",
     "title": "Implement Row Level Security",
     "description": "RLS policies for all tables - users can only access their own data",
     "assignee": "usmle-db",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [
       "usmle-2.1"
@@ -85,14 +85,14 @@
       "phase": 2
     },
     "createdAt": "2026-12-09T05:39:43.568Z",
-    "updatedAt": "2026-12-09T05:39:43.568Z"
+    "updatedAt": "2026-12-10T05:20:00.000Z"
   },
   {
     "id": "usmle-2.3",
     "title": "Create RPC functions",
     "description": "RPCs for: scoring, percentile calculation, analytics by system/discipline, session recovery",
     "assignee": "usmle-db",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [
       "usmle-2.1"
@@ -101,14 +101,14 @@
       "phase": 2
     },
     "createdAt": "2026-12-09T05:39:43.569Z",
-    "updatedAt": "2026-12-09T05:39:43.569Z"
+    "updatedAt": "2026-12-10T05:30:00.000Z"
   },
   {
     "id": "usmle-2.4",
     "title": "Seed initial question bank",
     "description": "Import NBME forms / sample questions into questions table",
     "assignee": "usmle-ingest",
-    "status": "pending",
+    "status": "completed",
     "priority": "medium",
     "dependsOn": [
       "usmle-2.1"
@@ -117,6 +117,166 @@
       "phase": 2
     },
     "createdAt": "2026-12-09T05:39:43.570Z",
-    "updatedAt": "2026-12-09T05:39:43.570Z"
+    "updatedAt": "2026-12-10T06:00:00.000Z"
+  },
+  {
+    "id": "usmle-3.1",
+    "title": "Block timers \u2014 75min \u00d7 7 blocks",
+    "description": "Server-authoritative timers, session recovery on refresh",
+    "assignee": "usmle-engine",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-2.1"
+    ],
+    "metadata": {
+      "phase": 3
+    },
+    "createdAt": "2026-12-10T06:00:00.000Z",
+    "updatedAt": "2026-12-10T07:30:00Z"
+  },
+  {
+    "id": "usmle-3.2",
+    "title": "Navigation \u2014 block transitions, question flow, review grid",
+    "description": "Question flow, review grid navigation, block transitions",
+    "assignee": "usmle-engine",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-3.1"
+    ],
+    "metadata": {
+      "phase": 3
+    },
+    "createdAt": "2026-12-10T06:00:00.000Z",
+    "updatedAt": "2026-12-10T08:00:00Z"
+  },
+  {
+    "id": "usmle-3.3",
+    "title": "Scoring + analytics",
+    "description": "Correct/incorrect tracking, system/discipline tagging, performance metrics",
+    "assignee": "usmle-engine",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-3.1"
+    ],
+    "metadata": {
+      "phase": 3
+    },
+    "createdAt": "2026-12-10T06:00:00.000Z",
+    "updatedAt": "2026-12-10T08:00:00Z"
+  },
+  {
+    "id": "usmle-3.4",
+    "title": "Session recovery \u2014 refresh/resume, timer persistence, exam continuity",
+    "description": "Timer persistence across refresh, exam continuity without auth",
+    "assignee": "usmle-engine",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-3.1"
+    ],
+    "metadata": {
+      "phase": 3
+    },
+    "createdAt": "2026-12-10T06:00:00.000Z",
+    "updatedAt": "2026-12-10T08:00:00Z"
+  },
+  {
+    "id": "usmle-4.1",
+    "title": "NBME-gray header component",
+    "description": "Top bar, brand, block indicator (no auth required)",
+    "assignee": "usmle-ui",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 4
+    }
+  },
+  {
+    "id": "usmle-4.2",
+    "title": "Block timer component",
+    "description": "75min countdown, visual progress, warning at 10min (no auth)",
+    "assignee": "usmle-ui",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 4
+    }
+  },
+  {
+    "id": "usmle-4.3",
+    "title": "Strikethrough options, flag for review",
+    "description": "Option management, review state (open access)",
+    "assignee": "usmle-ui",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 4
+    }
+  },
+  {
+    "id": "usmle-4.4",
+    "title": "Lab values modal",
+    "description": "Draggable modal with lab data, close handling (open access)",
+    "assignee": "usmle-ui",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 4
+    }
+  },
+  {
+    "id": "usmle-4.5",
+    "title": "Block review grid",
+    "description": "Question status (answered/flagged/skipped), review mode (open access)",
+    "assignee": "usmle-ui",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 4
+    }
+  },
+  {
+    "id": "usmle-5.1",
+    "title": "Full question bank import",
+    "description": "Expand from 3 sample questions to complete NBME bank (JSON/CSV/MD parsers)",
+    "assignee": "usmle-ingest",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 5
+    }
+  },
+  {
+    "id": "usmle-5.2",
+    "title": "Parser validation",
+    "description": "JSON/CSV/MD pipeline integrity, schema enforcement",
+    "assignee": "usmle-ingest",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 5
+    }
+  },
+  {
+    "id": "usmle-5.3",
+    "title": "Question tagging",
+    "description": "system_tag, discipline_tag, difficulty classification (Easy/Medium/Hard)",
+    "assignee": "usmle-ingest",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 5
+    }
   }
 ]

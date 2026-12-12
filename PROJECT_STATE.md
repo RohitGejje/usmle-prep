@@ -79,12 +79,21 @@ performance_analytics (id, user_id, system_tag, discipline_tag,
 
 ---
 
-## 🔐 Auth
+## 🔐 Auth (MVP — Password Disabled)
 
-Simple shared password (like Between Us):
-- Single user: Rahul
-- `SHARED_PASSWORD_HASH_B64` in env
-- HttpOnly cookie session
+**Password authentication disabled for now** — the website has open access, no login required.
+
+- Single user: Rahul (implicit, no auth cookie)
+- No `SHARED_PASSWORD_HASH_B64` required — access is open
+- HttpOnly cookie session: **not used** (open access mode)
+- Password auth can be re-added in a later phase (after Phase 3 core test flow is working)
+
+**Implications:**
+- All bots/users access the exam directly at `http://localhost:3000` or the Vercel URL
+- RLS policies use single-user mode (fixed user ID) instead of `auth.uid()` per user
+- Timer/session state is simpler — one session, no login recovery needed
+- QA tests start directly at /exam, no login flow
+- Password auth can be added in a later phase (after Phase 3)
 
 ---
 
