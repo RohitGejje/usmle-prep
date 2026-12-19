@@ -1,95 +1,69 @@
-import React, { useState } from "react"
+'use client'
+import React, { useEffect, useRef, useState } from 'react'
+import { DEFAULT_LAB_VALUES } from '@/lib/labValues'
 
-const LabValuesModal = ({ isOpen, onClose, labData }) => {
-  const [position, setPosition] = useState({ x: 0, y: 0 })
-  const [dragging, setDragging] = useState(false)
-  const [offset, setOffset] = useState({ x: 0, y: 0 })
+// Draggable lab-values panel (drag by the title bar, Esc to close).
+/** @param {{ isOpen: boolean, onClose: () => void, labData?: { name: string, value: string, unit: string }[] }} props */
+export default function LabValuesModal({ isOpen, onClose, labData = DEFAULT_LAB_VALUES }) {
+  const [pos, setPos] = useState({ x: 80, y: 80 })
+  const drag = useRef(null)
 
   useEffect(() => {
-    const handleMouseDown = (e) => {
-      setDragging(true)
-      setOffset({
-        x: e.clientX - position.x,
-        y: e.clientY - position.y,
-      })
+    if (!isOpen) return undefined
+    const onMove = (e) => {
+      if (!drag.current) return
+      setPos({ x: e.clientX - drag.current.dx, y: e.clientY - drag.current.dy })
     }
-
-    const handleMouseMove = (e) => {
-      if (!dragging) return
-      setPosition({
-        x: e.clientX - offset.x,
-        y: e.clientY - offset.y,
-      })
+    const onUp = () => {
+      drag.current = null
     }
-
-    const handleMouseUp = () => setDragging(false)
-    const handleMouseLeave = () => setDragging(false)
-
-    document.addEventListener("mousedown", handleMouseDown)
-    document.addEventListener("mousemove", handleMouseMove)
-    document.addEventListener("mouseup", handleMouseUp)
-    document.addEventListener("mouseleave", handleMouseLeave)
-
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.()
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+    window.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener("mousedown", handleMouseDown)
-      document.removeEventListener("mousemove", handleMouseMove)
-      document.removeEventListener("mouseup", handleMouseUp)
-      document.removeEventListener("mouseleave", handleMouseLeave)
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      window.removeEventListener('keydown', onKey)
     }
-  }, [dragging, position, offset])
+  }, [isOpen, onClose])
 
-  if (!isOpen) {
-    onClose()
-    return null
-  }
-
-  const { x, y } = position
+  if (!isOpen) return null
 
   return (
     <div
-      className="fixed z-50"
-      style={{ left: x, top: y }}
-      onMouseDown={(e) => e.stopPropagation()}
+      role="dialog"
+      aria-label="Lab values"
+      className="fixed z-50 w-96 max-w-[95vw] bg-white rounded shadow-2xl border border-gray-400 text-gray-900"
+      style={{ left: pos.x, top: pos.y }}
     >
       <div
-        className="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full border border-gray-200"
-        style={{ transform: `translateX(-50%) translateY(-50%)` }}
-        onMouseDown={(e) => e.stopPropagation()}
+        className="flex items-center justify-between px-4 py-2 bg-gray-700 text-white rounded-t cursor-move select-none"
+        onMouseDown={(e) => {
+          drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y }
+        }}
       >
-        <div className="flex items-center justify-between mb-4">
-          <span className="text font-medium">Lab Values</span>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600"
-            aria-label="Close modal"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          {labData.map((lab, i) => (
-            <div key={lab.name} className="space-y-1">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-600">{lab.name}</span>
-                <span className="text-gray-500">{lab.unit}</span>
-              </div>
-              <div>
-                <span className="font-medium">{lab.value}</span>
-                <span className="text-xs text-gray-400">{lab.reference_range}</span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <span className="font-medium">Lab Values</span>
+        <button type="button" onClick={onClose} aria-label="Close lab values" className="px-2 hover:text-gray-300">
+          ✕
+        </button>
+      </div>
+      <div className="max-h-96 overflow-y-auto p-3">
+        <table className="w-full text-sm">
+          <tbody>
+            {labData.map((lab) => (
+              <tr key={lab.name} className="border-b border-gray-100">
+                <td className="py-1 pr-2 text-gray-700">{lab.name}</td>
+                <td className="py-1 pr-2 font-medium">{lab.value}</td>
+                <td className="py-1 text-gray-500">{lab.unit}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs text-gray-500">Approximate values; verify against the official NBME sheet.</p>
       </div>
     </div>
   )
 }
-
-LabValuesModal.defaultProps = {
-  isOpen: false,
-  onClose: () => {},
-  labData: [],
-}
-
-export default LabValuesModal

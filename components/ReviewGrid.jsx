@@ -1,71 +1,39 @@
-import React, { useState } from "react"
+'use client'
+import React from 'react'
 
-const QuestionStatusBadge = ({ status }) => {
-  const statuses = {
-    answered: { label: "Answered", class: "bg-green-100 text-green-800" },
-    flagged: { label: "Flagged", class: "bg-yellow-100 text-yellow-800" },
-    skipped: { label: "Skipped", class: "bg-gray-100 text-gray-700" },
-  }
-
-  const s = statuses[status] || statuses.skipped
-
+// Numbered grid showing answered / flagged / current question; click to jump.
+/** @param {{ questionIds?: string[], answers?: Record<string, string>, flagged?: string[], current?: number, onJump?: (index: number) => void }} props */
+export default function ReviewGrid({ questionIds = [], answers = {}, flagged = [], current = 0, onJump }) {
+  const answeredCount = questionIds.filter((id) => answers[id]).length
   return (
-    <span className={`inline px-2 py-0.5 rounded text-xs font-medium ${s.class}`}>
-      {s.label}
-    </span>
-  )
-}
-
-const ReviewGrid = ({
-  totalQuestions,
-  answeredCount,
-  flaggedCount,
-  skippedCount,
-  onReviewModeToggle,
-  isReviewMode,
-}) => {
-  const [mode, setMode] = useState(isReviewMode ? "review" : "exam")
-
-  const toggleMode = () => {
-    setMode(mode === "review" ? "exam" : "review")
-    onReviewModeToggle(mode === "review")
-  }
-
-  return (
-    <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-      <div className="flex items-center gap-4">
-        <QuestionStatusBadge status="answered" />
-        <span className="text-sm text-gray-600">
-          {answeredCount} answered
-        </span>
-        <QuestionStatusBadge status="flagged" />
-        <span className="text-gray-600 ml-2">
-          {flaggedCount} flagged
-        </span>
-        <QuestionStatusBadge status="skipped" />
-        <span className="text-gray-600 ml-2">
-          {skippedCount} skipped
-        </span>
+    <div>
+      <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+        <span>{answeredCount} answered</span>
+        <span>{flagged.length} flagged</span>
+        <span>{questionIds.length - answeredCount} unanswered</span>
       </div>
-
-      <button
-        onClick={toggleMode}
-        className="text-sm hover:text-gray-700 transition-colors"
-        aria-pressed={mode === "review"}
-      >
-        {mode === "review" ? "Exit Review" : "Review Mode"}
-      </button>
+      <div className="grid grid-cols-10 gap-2">
+        {questionIds.map((id, i) => {
+          const isAnswered = Boolean(answers[id])
+          const isFlagged = flagged.includes(id)
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onJump?.(i)}
+              aria-label={`Question ${i + 1}${isAnswered ? ', answered' : ', unanswered'}${isFlagged ? ', flagged' : ''}`}
+              aria-current={i === current ? 'true' : undefined}
+              className={`h-9 rounded text-sm border ${
+                i === current ? 'ring-2 ring-blue-600' : ''
+              } ${isAnswered ? 'bg-green-100 border-green-300' : 'bg-white border-gray-300'} ${
+                isFlagged ? 'border-yellow-500 border-2' : ''
+              }`}
+            >
+              {i + 1}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }
-
-ReviewGrid.defaultProps = {
-  totalQuestions: 0,
-  answeredCount: 0,
-  flaggedCount: 0,
-  skippedCount: 0,
-  onReviewModeToggle: () => {},
-  isReviewMode: false,
-}
-
-export default ReviewGrid

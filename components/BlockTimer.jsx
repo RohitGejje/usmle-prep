@@ -1,61 +1,44 @@
-import React, { useState, useEffect, useRef } from "react"
+'use client'
+import React, { useEffect, useRef, useState } from 'react'
 
-const BlockTimer = ({ duration = 75 * 60, onComplete, onWarning }) => {
-  const [secondsRemaining, setSecondsRemaining] = useState(duration)
-  const [showWarning, setShowWarning] = useState(false)
-  const timerRef = useRef(null)
+export function formatClock(totalSeconds) {
+  const s = Math.max(0, totalSeconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+// Countdown bar for one exam block. duration is in seconds.
+/** @param {{ duration?: number, onComplete?: () => void, onWarning?: () => void, warnAt?: number }} props */
+export default function BlockTimer({ duration = 75 * 60, onComplete, onWarning, warnAt = 10 * 60 }) {
+  const [remaining, setRemaining] = useState(duration)
+  const callbacks = useRef({ onComplete, onWarning })
+  callbacks.current = { onComplete, onWarning }
 
   useEffect(() => {
-    timerRef.current = setInterval(() => {
-      setSecondsRemaining((prev) => {
-        if (prev <= 0) {
-          clearInterval(timerRef.current)
-          onComplete()
-          return 0
-        }
-        const newTime = prev - 1
+    const id = setInterval(() => setRemaining((prev) => Math.max(0, prev - 1)), 1000)
+    return () => clearInterval(id)
+  }, [])
 
-        // Warn at 10 minutes remaining
-        if (newTime === 10 * 60) {
-          setShowWarning(true)
-        }
+  useEffect(() => {
+    if (remaining === warnAt && warnAt < duration) callbacks.current.onWarning?.()
+    if (remaining === 0) callbacks.current.onComplete?.()
+  }, [remaining, warnAt, duration])
 
-        return newTime
-      })
-    }, 1000)
-
-    return () => clearInterval(timerRef.current)
-  }, [duration, onComplete])
-
-  const minutes = Math.floor(secondsRemaining / 60)
-  const seconds = secondsRemaining % 60
-  const progressPercent = ((duration - secondsRemaining) / duration) * 100
+  const warning = remaining <= warnAt
+  const elapsedPct = duration > 0 ? ((duration - remaining) / duration) * 100 : 100
 
   return (
-    <div className="relative w-full bg-gray-200 rounded-full h-8">
-      <div
-        className={`
-          absolute left-0 top-0 bottom-0 transition-all duration-750 ease-out
-          bg-red-600 ${showWarning ? "animate-pulse" : ""} rounded-full
-          w-full ${progressPercent}%
-        `}
-        role="timer"
-        aria-live="polite"
-        aria-atomic="true"
-      />
-      <div className="absolute right-0 top-0 bottom-0 w-1 bg-gray-300 rounded-full">
-        <div className="absolute left-1/2 -translate-x-1/2 transform -translate-x-1/2 text-xs text-gray-600 flex items-center justify-center w-6 h-6 rounded-full bg-white">
-          {minutes}:{seconds < 10 ? "0" : ""}{seconds}
-        </div>
+    <div
+      role="timer"
+      aria-label={`Time remaining ${formatClock(remaining)}`}
+      className="flex items-center gap-3 min-w-[200px]"
+    >
+      <div className="relative flex-1 h-3 rounded-full bg-gray-500 overflow-hidden">
+        <div
+          className={`absolute left-0 top-0 bottom-0 ${warning ? 'bg-red-500 animate-pulse' : 'bg-blue-400'}`}
+          style={{ width: `${elapsedPct}%` }}
+        />
       </div>
+      <span className="font-mono text-sm tabular-nums">{formatClock(remaining)}</span>
     </div>
   )
 }
-
-BlockTimer.defaultProps = {
-  duration: 75 * 60,
-  onComplete: () => {},
-  onWarning: () => {},
-}
-
-export default BlockTimer

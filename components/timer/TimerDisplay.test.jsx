@@ -1,101 +1,56 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen, fireEvent, act } from '@testing-library/react'
 import { TimerDisplay } from './TimerDisplay'
 
-describe('TimerDisplay - edge cases', () => {
-  beforeEach(() => {
-    // Reset timer state before each test
-    jest.useFakeTimers()
-  })
+describe('TimerDisplay', () => {
+  beforeEach(() => jest.useFakeTimers())
+  afterEach(() => jest.useRealTimers())
 
-  afterEach(() => {
-    jest.useRealTimers()
-    jest.restoreAllMocks()
-  })
-
-  test('pauses timer when pause button clicked', () => {
+  test('counts down every second', () => {
     render(<TimerDisplay initialMinutes={2} initialSeconds={30} />)
-    const pauseBtn = screen.getByRole('button', { name: 'Pause' })
-    
-    // Click pause
-    fireEvent.click(pauseBtn)
-    
-    // Timer should be paused
-    expect(screen.getByText('2:30')).toBeInTheDocument()
+    expect(screen.getByText('02:30')).toBeInTheDocument()
+    act(() => {
+      jest.advanceTimersByTime(5000)
+    })
+    expect(screen.getByText('02:25')).toBeInTheDocument()
   })
 
-  test('resumes timer when pause button clicked again', () => {
-    render(<TimerDisplay initialMinutes={2} initialSeconds={30} />)
-    const pauseBtn = screen.getByRole('button', { name: 'Pause' })
-    
-    fireEvent.click(pauseBtn)
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
-    
-    fireEvent.click(pauseBtn)
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+  test('pause freezes the clock and resume restarts it', () => {
+    const onPause = jest.fn()
+    const onResume = jest.fn()
+    render(<TimerDisplay initialMinutes={2} initialSeconds={30} onPause={onPause} onResume={onResume} />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(onPause).toHaveBeenCalledTimes(1)
+    act(() => {
+      jest.advanceTimersByTime(5000)
+    })
+    expect(screen.getByText('02:30')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Resume' }))
+    expect(onResume).toHaveBeenCalledTimes(1)
+    act(() => {
+      jest.advanceTimersByTime(3000)
+    })
+    expect(screen.getByText('02:27')).toBeInTheDocument()
   })
 
-  test('stops timer when it reaches zero', () => {
+  test('calls onComplete once at zero and hides the pause button', () => {
     const onComplete = jest.fn()
     render(<TimerDisplay initialMinutes={1} initialSeconds={0} onComplete={onComplete} />)
-    
-    // Fast-forward time
-    jest.runOnlyPendingTimers()
-    
-    // Run timers until complete
-    jest.runAllTimers()
-    
-    expect(onComplete).toHaveBeenCalled()
-    expect(screen.getByText('0:00')).toBeInTheDocument()
+    act(() => {
+      jest.advanceTimersByTime(65000)
+    })
+    expect(onComplete).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('00:00')).toBeInTheDocument()
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
-  test('session recovery: timer state persists after pause', () => {
-    render(<TimerDisplay initialMinutes={5} initialSeconds={0} />)
-    
-    // Pause after some time
-    const pauseBtn = screen.getByRole('button', { name: 'Pause' })
-    fireEvent.click(pauseBtn)
-    
-    // Timer display should show paused state
-    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument()
-  })
-
-  test('accessibility: timer has proper aria labels', () => {
-    render(<TimerDisplay initialMinutes={3} initialSeconds {0} />)
-    
-    const timerDiv = screen.getByRole('timer')
-    expect(timerDiv).toHaveAttribute('aria-live', 'polite')
-    expect(timerDiv).toHaveAttribute('aria-label', 'Exam timer running')
-  })
-
-  test('accessibility: timer button has accessible name', () => {
-    render(<TimerDisplay initialMinutes={1} initialSeconds={0} />)
-    
-    const button = screen.getByRole('button')
-    expect(button).toHaveAccessibleName('Pause')
-  })
-
-  test('timer counts down correctly over time', () => {
-    const onComplete = jest.fn()
-    render(<TimerDisplay initialMinutes={0} initialSeconds={5} onComplete={onComplete} />)
-    
-    // Should start at 0:05
-    expect(screen.getByText('0:05')).toBeInTheDocument()
-    
-    // Fast-forward 1 second
-    jest.advanceTimersByTime(1000)
-    
-    // Should now be 0:04
-    expect(screen.getByText('0:04')).toBeInTheDocument()
-  })
-
-  test('block transition logic: timer resets for next block', () => {
-    // Simulate block completion
-    const handleBlockComplete = jest.fn()
-    render(<TimerDisplay initialMinutes={75} initialSeconds={0} onComplete={handleBlockComplete} />)
-    
-    // When timer hits 0, block completion handler fires
-    jest.runAllTimers()
-    expect(handleBlockComplete).toHaveBeenCalled()
+  test('exposes accessible timer labels', () => {
+    render(<TimerDisplay initialMinutes={3} initialSeconds={0} />)
+    const timer = screen.getByRole('timer')
+    expect(timer).toHaveAttribute('aria-live', 'polite')
+    expect(timer).toHaveAttribute('aria-label', 'Exam timer running')
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(timer).toHaveAttribute('aria-label', 'Exam timer paused')
   })
 })
