@@ -19,8 +19,8 @@ type Attempt = {
 }
 
 function barColor(p: number) {
-  if (p >= 70) return 'bg-green-500'
-  if (p >= 50) return 'bg-yellow-400'
+  if (p >= 70) return 'bg-emerald-500'
+  if (p >= 50) return 'bg-amber-400'
   return 'bg-red-500'
 }
 
@@ -30,20 +30,20 @@ function Breakdown({ title, data }: { title: string; data: Record<string, Bucket
     (a, b) => percent(a[1].correct, a[1].total) - percent(b[1].correct, b[1].total)
   )
   return (
-    <section className="rounded-lg border border-gray-300 bg-white p-5">
-      <h2 className="mb-4 text-sm font-semibold text-gray-800">{title}</h2>
-      <div className="space-y-3">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <h2 className="mb-4 text-sm font-semibold text-slate-900">{title}</h2>
+      <div className="space-y-3.5">
         {rows.map(([name, b]) => {
           const p = percent(b.correct, b.total)
           return (
             <div key={name}>
-              <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-                <span className="font-medium text-gray-800">{name}</span>
-                <span className="shrink-0 text-xs text-gray-500 tabular">
-                  {b.correct}/{b.total} · <span className="font-semibold text-gray-700">{p}%</span>
+              <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0 flex-1 truncate font-medium text-slate-800">{name}</span>
+                <span className="shrink-0 text-xs text-slate-500 tabular">
+                  {b.correct}/{b.total} · <span className="font-semibold text-slate-700">{p}%</span>
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                 <div className={`h-2 rounded-full ${barColor(p)}`} style={{ width: `${p}%` }} />
               </div>
             </div>
@@ -56,10 +56,10 @@ function Breakdown({ title, data }: { title: string; data: Record<string, Bucket
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-0.5 text-xl font-bold text-gray-900 tabular">{value}</p>
-      {sub ? <p className="text-xs text-gray-500">{sub}</p> : null}
+    <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className="mt-0.5 text-lg font-bold leading-tight text-slate-900 tabular">{value}</p>
+      {sub ? <p className="text-[11px] text-slate-500">{sub}</p> : null}
     </div>
   )
 }
@@ -74,35 +74,40 @@ export default function DashboardPage() {
   const latest = attempts && attempts.length > 0 ? attempts[0] : null
 
   return (
-    <div className="min-h-screen bg-[#eef1f5]">
+    <div className="min-h-screen bg-[#f6f8fb]">
       <Header subtitle="Dashboard" />
-      <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         {attempts === null ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-slate-500">Loading…</p>
         ) : !latest ? (
-          <section className="rounded-lg border border-gray-300 bg-white p-10 text-center">
-            <p className="mb-4 text-gray-700">No attempts yet.</p>
+          <section className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+            <p className="text-lg font-semibold text-slate-900">No attempts yet.</p>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+              Take a timed 40-question block and your score breakdown will show up here.
+            </p>
             <Link
               href="/exam"
-              className="inline-block rounded-md bg-[#1d6fd6] px-5 py-2 font-medium text-white hover:bg-[#165aae]"
+              className="mt-6 inline-flex items-center rounded-lg bg-[#004976] px-5 py-2.5 font-medium text-white no-underline transition-colors hover:bg-[#003a5f]"
             >
               Start Mock Exam
             </Link>
           </section>
         ) : (
           <>
-            <section className="rounded-lg border border-gray-300 bg-white p-6">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">Overall score · latest attempt</p>
-                  <p className="mt-1 text-5xl font-bold tracking-tight text-gray-900 tabular">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Latest attempt
+                  </p>
+                  <p className="mt-1 text-5xl font-bold tracking-tight text-slate-900 tabular">
                     {latest.percent}%
                   </p>
-                  <p className="mt-1 text-sm text-gray-600">
+                  <p className="mt-1 text-sm text-slate-600">
                     {latest.correct} of {latest.total} correct
                   </p>
                 </div>
-                <div className="grid grid-cols-2 gap-2 sm:w-72">
+                <div className="grid grid-cols-2 gap-2 sm:w-80">
                   <Stat label="Answered" value={String(latest.answered)} sub={`of ${latest.total}`} />
                   <Stat label="Flagged" value={String(latest.flagged)} />
                   <Stat
@@ -126,12 +131,12 @@ export default function DashboardPage() {
             </div>
 
             {attempts.length > 1 && (
-              <section className="rounded-lg border border-gray-300 bg-white p-5">
-                <h2 className="mb-3 text-sm font-semibold text-gray-800">Previous attempts</h2>
-                <ul className="divide-y divide-gray-100 text-sm">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                <h2 className="mb-2 text-sm font-semibold text-slate-900">Previous attempts</h2>
+                <ul className="divide-y divide-slate-100 text-sm">
                   {attempts.slice(1).map((a) => (
-                    <li key={a.finishedAt} className="flex items-center justify-between py-2">
-                      <span className="text-gray-600">
+                    <li key={a.finishedAt} className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="text-slate-600">
                         {new Date(a.finishedAt).toLocaleString()}
                       </span>
                       <span className="flex items-center gap-2 font-semibold tabular">
@@ -147,12 +152,20 @@ export default function DashboardPage() {
               </section>
             )}
 
-            <Link
-              href="/exam"
-              className="inline-block rounded-md bg-[#1d6fd6] px-5 py-2 font-medium text-white hover:bg-[#165aae]"
-            >
-              Take another block
-            </Link>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Link
+                href="/exam"
+                className="inline-flex items-center justify-center rounded-lg bg-[#004976] px-5 py-2.5 font-medium text-white no-underline transition-colors hover:bg-[#003a5f]"
+              >
+                Take another block
+              </Link>
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 font-medium text-slate-800 no-underline transition-colors hover:bg-slate-50"
+              >
+                Back to home
+              </Link>
+            </div>
           </>
         )}
       </main>

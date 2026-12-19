@@ -55,6 +55,9 @@ export function formatClock(totalSeconds) {
 
 /**
  * NBME top bar: Item/Block box, Previous · 1 / 40 · Next, tool buttons.
+ * @param {{ index: number, total: number, blockNumber?: number, blockTotal?: number,
+ *   onPrev?: () => void, onNext?: () => void, onLabValues?: () => void, onNotes?: () => void,
+ *   onCalculator?: () => void, onSettings?: () => void, onToggleNav?: () => void }} props
  */
 export default function TopBar({
   index,
@@ -67,9 +70,19 @@ export default function TopBar({
   onNotes,
   onCalculator,
   onSettings,
+  onToggleNav = undefined,
 }) {
   return (
     <header className="nbme-topbar">
+      <button
+        type="button"
+        className="nbme-menubtn"
+        aria-label="Question status"
+        onClick={onToggleNav}
+      >
+        ☰
+      </button>
+
       <div className="nbme-itembox">
         <div>
           Item: {index + 1} of {total}

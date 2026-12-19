@@ -796,3 +796,158 @@ body {
   margin: 0;
   font-size: 20pt;
 }
+
+/* =====================================================================
+   Mobile / narrow-screen adjustments
+   ===================================================================== */
+
+.nbme-menubtn {
+  display: none;
+}
+.nbme-nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .nbme {
+    height: 100dvh;
+  }
+
+  /* the Question Status rail becomes a slide-in drawer */
+  .nbme-nav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 95;
+    width: 168px;
+    height: 100%;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.3);
+  }
+  .nbme-nav.is-open {
+    transform: none;
+  }
+  .nbme-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .nbme-main {
+    width: 100%;
+  }
+
+  .nbme-menubtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-left: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .nbme-topbar {
+    flex: 0 0 auto;
+    height: auto;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+    gap: 4px 6px;
+  }
+  .nbme-itembox {
+    margin-left: 0;
+    padding: 2px 6px;
+    font-size: 10pt;
+    box-shadow: none;
+  }
+  .nbme-navmid {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    gap: 6px;
+  }
+  .nbme-navbtn span {
+    display: none;
+  }
+  .nbme-counter {
+    min-width: 0;
+    font-size: 11pt;
+  }
+  .nbme-tools {
+    width: 100%;
+    margin-left: 0;
+    padding-right: 0;
+    justify-content: space-around;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    padding-top: 4px;
+  }
+  .nbme-toolbtn {
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  .nbme-toolicon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .nbme-question {
+    padding: 12px 14px 20px;
+  }
+  .nbme-optionoutline {
+    display: block;
+    width: 100%;
+  }
+  .nbme-option {
+    padding: 4px 6px;
+  }
+  .nbme-proceed {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+
+  .nbme-bottombar {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 50px;
+    flex-wrap: wrap;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .nbme-timerbox {
+    margin-left: 0;
+    padding: 2px 6px;
+    font-size: 9.5pt;
+    box-shadow: none;
+  }
+  .nbme-lockbtn {
+    position: static;
+    transform: none;
+    margin-left: auto;
+    font-size: 10px;
+  }
+  .nbme-endbtn {
+    margin-left: 6px;
+    margin-right: 0;
+    font-size: 10px;
+  }
+}
+
+/* nicer reading width on large screens */
+@media (min-width: 861px) {
+  .nbme-stemwrap {
+    max-width: 76ch;
+  }
+  .nbme-optionoutline {
+    max-width: 76ch;
+  }
+}

@@ -58,6 +58,7 @@ export default function ExamPage() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [dialog, setDialog] = useState<Dialog>(null)
   const [locked, setLocked] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
 
   const startedAt = useRef(Date.now())
   const latest = useRef({ answers, flagged })
@@ -165,9 +166,21 @@ export default function ExamPage() {
         answers={answers}
         flagged={flagged}
         notes={notes}
-        onJump={goto}
+        onJump={(i: number) => {
+          goto(i)
+          setNavOpen(false)
+        }}
         onKey={() => setDialog('key')}
+        open={navOpen}
       />
+      {navOpen ? (
+        <button
+          type="button"
+          className="nbme-nav-backdrop"
+          aria-label="Close question status"
+          onClick={() => setNavOpen(false)}
+        />
+      ) : null}
 
       <div className="nbme-main">
         <TopBar
@@ -181,6 +194,7 @@ export default function ExamPage() {
           onNotes={() => setDialog('notes')}
           onCalculator={() => setDialog('calc')}
           onSettings={() => setSettingsOpen((v) => !v)}
+          onToggleNav={() => setNavOpen((v) => !v)}
         />
 
         <QuestionPane

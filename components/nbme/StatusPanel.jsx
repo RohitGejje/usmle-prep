@@ -6,9 +6,9 @@ import { Icon } from './TopBar'
  * NBME Question Status panel (left rail).
  * Dot = unanswered, flag = marked for review, pencil = has a note.
  */
-export default function StatusPanel({ questions, index, answers, flagged, notes, onJump, onKey }) {
+export default function StatusPanel({ questions, index, answers, flagged, notes, onJump, onKey, open = false }) {
   return (
-    <nav className="nbme-nav" aria-label="Question Status">
+    <nav className={`nbme-nav${open ? ' is-open' : ''}`} aria-label="Question Status">
       <h2>Question Status</h2>
       <ol>
         {questions.map((q, i) => {
