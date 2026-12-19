@@ -289,10 +289,10 @@
     "dependsOn": [],
     "metadata": {
       "phase": 6,
-      "completedAt": "2026-12-19T22:15:11.896Z"
+      "completedAt": "2026-12-19T22:45:50.870Z"
     },
     "createdAt": "2026-12-19T22:00:05.068Z",
-    "updatedAt": "2026-12-19T22:15:11.896Z"
+    "updatedAt": "2026-12-19T22:45:50.870Z"
   },
   {
     "id": "usmle-6.2",
@@ -452,14 +452,15 @@
     "title": "Deploy to Vercel",
     "description": "Configure env vars and verify the production build/deploy.",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "completed",
     "priority": "medium",
     "dependsOn": [],
     "metadata": {
-      "phase": 9
+      "phase": 9,
+      "completedAt": "2026-12-19T22:45:50.870Z"
     },
     "createdAt": "2026-12-19T22:00:05.068Z",
-    "updatedAt": "2026-12-19T22:00:05.068Z"
+    "updatedAt": "2026-12-19T22:45:50.870Z"
   },
   {
     "id": "usmle-10.1",
@@ -497,29 +498,31 @@
     "title": "Push project to GitHub repo (rohitgejje/usmle-prep)",
     "description": "Commit all current work (NBME UI, 844 official questions, exam block) and push to the GitHub repo. Remote already set to https://github.com/rohitgejje/usmle-prep.git.",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
-      "phase": 9
+      "phase": 9,
+      "completedAt": "2026-12-19T22:45:50.870Z"
     },
     "createdAt": "2026-12-19T22:04:13.625Z",
-    "updatedAt": "2026-12-19T22:04:13.625Z"
+    "updatedAt": "2026-12-19T22:45:50.870Z"
   },
   {
     "id": "usmle-9.5",
     "title": "Get the site online — Vercel deploy from GitHub",
     "description": "Connect the GitHub repo rohitgejje/usmle-prep to Vercel, set env vars (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, OPENROUTER_API_KEY, OPENROUTER_MODEL, NEXT_PUBLIC_APP_URL), deploy and verify the live URL (/ , /exam, /dashboard).",
     "assignee": "usmle-lead",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [
       "usmle-9.4"
     ],
     "metadata": {
-      "phase": 9
+      "phase": 9,
+      "completedAt": "2026-12-19T22:45:50.870Z"
     },
     "createdAt": "2026-12-19T22:04:13.625Z",
-    "updatedAt": "2026-12-19T22:04:13.625Z"
+    "updatedAt": "2026-12-19T22:45:50.870Z"
   }
 ]
