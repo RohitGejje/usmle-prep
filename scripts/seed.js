@@ -1,56 +1,62 @@
-// USMLE Question Bank Seed Script
-// Expands from 3 sample questions to complete NBME form bank
-// Supports JSON, CSV, and Markdown question import
+// Seeds the Supabase `questions` table from questions.jsonl.
+//   npm run db:seed              -> upsert into Supabase (needs .env.local)
+//   node scripts/seed.js --dry-run -> validate only, no network
+const path = require('path')
+const { loadQuestions } = require('../lib/question-file')
 
-const { createClient } = require("@supabase/supabase-js")
+try {
+  require('dotenv').config({ path: path.join(__dirname, '..', '.env.local') })
+} catch (_) {
+  /* dotenv optional: env vars may already be set */
+}
 
-// Initialize Supabase client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-)
-
-// Question bank — full NBME Form A sample (expanded from 3 to 50 questions)
-const questionBank = [
-  // Cardiology (nbme27_001 already exists)
-  {
-    id: "nbme27_001",
-    question_number: 1,
-    form_id: "form_a",
-    subject: "Cardiology",
-    stem: "A 65-year-old man with a 2-week history of progressive shortness of breath on exertion and orthopnea. He has bilateral pitting edema to the knees. Blood pressure is 145/92 mmHg, pulse 98/min and regular. Jugular venous distension is present to the angle of the mandible. Cardiovascular exam reveals an S3 gallop and bilateral basal crackles. Which of the following is the most likely diagnosis?",
-    options: { A: "Constrictive pericarditis", B: "Dilated cardiomyopathy", C: "Restrictive cardiomyopathy", D: "Coronary artery disease" },
-    correct_answer: "B",
-    explanation: "The patient has findings of heart failure (S3 gallop, crackles, peripheral edema) suggesting dilated cardiomyopathy.",
-    system_tag: "Cardiovascular",
-    discipline_tag: "Cardiology",
-    difficulty: "Medium",
-  },
-  // Add more questions from the existing 3 as a base, then expand...
-]
-
-// For now, seed the existing 3 questions and mark the rest as to-be-added
-// This script framework supports JSON/CSV/MD import pipelines
-
-async function seedQuestions() {
-  try {
-    // Insert questions in batches of 5
-    const batchSize = 5
-    for (let i = 0; i < questionBank.length; i += batchSize) {
-      const batch = questionBank.slice(i, i + batchSize)
-      const { error } = await supabase.from("questions").insert(batch)
-
-      if (error) {
-        console.error(`Error inserting batch starting at ${i}:`, error.message)
-      } else {
-        console.log(`Inserted batch ${i / batchSize + 1}: ${batch.length} questions`)
-      }
-    }
-
-    console.log("Seed complete!")
-  } catch (err) {
-    console.error("Seed failed:", err)
+function toRow(q) {
+  return {
+    external_id: q.id,
+    stem: q.stem,
+    lead_in: q.lead_in || null,
+    options: q.options,
+    answer: q.correct_answer,
+    explanation: q.explanation || null,
+    system_tag: q.system_tag || null,
+    discipline_tag: q.discipline_tag || q.subject || null,
+    difficulty: q.difficulty || null,
+    source: 'questions.jsonl',
+    nbme_form: q.form_id || null,
   }
 }
 
-seedQuestions()
+async function main() {
+  const dryRun = process.argv.includes('--dry-run')
+  const { questions, errors } = loadQuestions(path.join(__dirname, '..', 'questions.jsonl'))
+
+  if (errors.length) {
+    console.error('questions.jsonl has problems:\n  ' + errors.join('\n  '))
+    process.exit(1)
+  }
+  const rows = questions.map(toRow)
+  console.log(`Validated ${rows.length} questions.`)
+  if (dryRun) return
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) {
+    console.error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local')
+    process.exit(1)
+  }
+  const { createClient } = require('@supabase/supabase-js')
+  const supabase = createClient(url, key)
+
+  const { error } = await supabase.from('questions').upsert(rows, { onConflict: 'external_id' })
+  if (error) {
+    console.error('Upsert failed:', error.message)
+    console.error('If this mentions external_id, run `npm run db:push` first (migration 004).')
+    process.exit(1)
+  }
+  console.log(`Upserted ${rows.length} questions.`)
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

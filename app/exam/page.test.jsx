@@ -1,32 +1,46 @@
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import ExamPage from './page'
 import questions from '@/data/questions.json'
 
 const push = jest.fn()
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push }) }))
+// Deterministic block for tests: the first 40 questions in bank order.
+jest.mock('@/lib/exam-block', () => ({
+  ...jest.requireActual('@/lib/exam-block'),
+  pickBlock: (qs) => qs.slice(0, 40),
+}))
 
 beforeEach(() => {
   push.mockClear()
   window.localStorage.clear()
 })
 
-test('shows the first question with its options and a running timer', () => {
+test('shows the first question of a block with its options and a running timer', () => {
   render(<ExamPage />)
   expect(screen.getByText(questions[0].stem)).toBeInTheDocument()
   expect(screen.getAllByRole('radio')).toHaveLength(Object.keys(questions[0].options).length)
   expect(screen.getByRole('timer', { name: /Time remaining/ })).toBeInTheDocument()
 })
 
-test('can select, cross out, flag and navigate between questions', () => {
+test('top bar shows Item 1 of 40 and Block 1 of 1', () => {
+  render(<ExamPage />)
+  expect(screen.getByText(/Item: 1 of 40/)).toBeInTheDocument()
+  expect(screen.getByText(/Block: 1 of 1/)).toBeInTheDocument()
+})
+
+test('can select, strikeout, mark and navigate between questions', () => {
   render(<ExamPage />)
   fireEvent.click(screen.getAllByRole('radio')[1])
-  expect(screen.getAllByRole('radio')[1]).toHaveAttribute('aria-checked', 'true')
+  expect(screen.getAllByRole('radio')[1]).toBeChecked()
 
-  fireEvent.click(screen.getByRole('button', { name: 'Cross out option A' }))
-  expect(screen.getByRole('button', { name: 'Restore option A' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Strikeout/Eliminate A text' }))
+  expect(screen.getByRole('button', { name: 'Strikeout/Eliminate A text' })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
 
-  fireEvent.click(screen.getByRole('button', { name: 'Flag for review' }))
-  expect(screen.getByRole('button', { name: 'Remove flag' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('checkbox', { name: /Mark Question/i }))
+  expect(screen.getByRole('checkbox', { name: /Mark Question/i })).toBeChecked()
 
   fireEvent.click(screen.getByRole('button', { name: 'Next' }))
   expect(screen.getByText(questions[1].stem)).toBeInTheDocument()
@@ -34,15 +48,27 @@ test('can select, cross out, flag and navigate between questions', () => {
   expect(screen.getByText(questions[0].stem)).toBeInTheDocument()
 })
 
-test('ending the block scores the answers, saves the attempt and goes to the dashboard', () => {
+test('ending the block warns about unanswered items and goes to the dashboard', () => {
   render(<ExamPage />)
   const correctIndex = Object.keys(questions[0].options).indexOf(questions[0].correct_answer)
   fireEvent.click(screen.getAllByRole('radio')[correctIndex])
 
   fireEvent.click(screen.getByRole('button', { name: 'End Block' }))
-  fireEvent.click(screen.getByRole('button', { name: 'Yes, end block' }))
+  const dialog = screen.getByRole('alertdialog')
+  expect(within(dialog).getByText(/Number of unanswered items in this block/i)).toBeInTheDocument()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'End Block' }))
 
   expect(push).toHaveBeenCalledWith('/dashboard')
   const saved = JSON.parse(window.localStorage.getItem('usmle-prep:attempts'))
-  expect(saved[0]).toMatchObject({ total: questions.length, answered: 1, correct: 1 })
+  expect(saved[0]).toMatchObject({ total: 40, answered: 1, correct: 1 })
+})
+
+test('notes dialog saves a note and shows it in the status panel', () => {
+  render(<ExamPage />)
+  fireEvent.click(screen.getByRole('button', { name: /Notes/i }))
+  const dialog = screen.getByRole('dialog', { name: 'Notes' })
+  fireEvent.change(within(dialog).getByLabelText('Notes'), { target: { value: 'look at this again' } })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Save and Close' }))
+
+  expect(screen.getByLabelText(/Question 1, unanswered, has note/i)).toBeInTheDocument()
 })

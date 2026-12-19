@@ -56,3 +56,9 @@ ehthumbs.db
 Desktop.ini
 .vercel
 .env*
+
+# Local build backups / python caches
+.next.build-bak*/
+.next.build-bak2/
+__pycache__/
+*.pyc

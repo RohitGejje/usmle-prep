@@ -2,11 +2,797 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --nbme-bar: #2f3744;
+  --nbme-bar-soft: #3d4757;
+  --nbme-accent: #1d6fd6;
+  --nbme-accent-dark: #165aae;
+}
+
 * {
   box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
 }
 
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #1c232e;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--nbme-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Utility used by the exam chrome */
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+.btn-primary {
+  @apply btn bg-[#1d6fd6] text-white hover:bg-[#165aae];
+}
+
+.btn-ghost {
+  @apply btn border border-gray-300 bg-white text-gray-800 hover:bg-gray-50;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =====================================================================
+   NBME exam interface (replica of the USMLE delivery software chrome)
+   Palette: bar #004976, hover #325B77, dialog #d6dcec, dark #000/#94EAFF
+   ===================================================================== */
+
+.nbme {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: 'Open Sans', Verdana, Arial, Helvetica, sans-serif;
+  font-size: 12pt;
+}
+
+.nbme.is-dark {
+  background: #000;
+  color: #94eaff;
+}
+
+/* ---------- left: Question Status panel ---------- */
+
+.nbme-nav {
+  flex: 0 0 104px;
+  width: 104px;
+  height: 100%;
+  border-right: 1px solid #000;
+  background: #fff;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.nbme-nav h2 {
+  margin: 0;
+  padding-top: 6px;
+  text-align: center;
+  font-size: 10pt;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.nbme-nav ol {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nbme-nav li {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nbme-nav li:hover,
+.nbme-nav li:focus {
+  background: #004976;
+  color: #fff;
+  outline: 1px solid #004976;
+}
+
+.nbme-nav li.selected {
+  background: #004976;
+  color: #fff;
+  outline: 1px solid #004976;
+}
+
+.nbme-navans {
+  display: flex;
+  width: 20px;
+  align-items: center;
+  justify-content: center;
+}
+
+.nbme-navseq {
+  width: 27px;
+  text-align: center;
+}
+
+.nbme-navmark {
+  display: flex;
+  width: 20px;
+  justify-content: flex-end;
+}
+
+.nbme-navnotes {
+  display: flex;
+  width: 20px;
+  padding-left: 4px;
+}
+
+.nbme-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #000;
+}
+
+.nbme-nav li.selected .nbme-dot,
+.nbme-nav li:hover .nbme-dot {
+  background: #fff;
+}
+
+.nbme-navmark svg {
+  fill: red;
+  stroke: #000;
+  transform: rotate(-21deg);
+}
+
+.nbme-navnotes svg {
+  fill: #000;
+}
+
+.nbme-nav li.selected .nbme-navmark svg,
+.nbme-nav li:hover .nbme-navmark svg {
+  stroke: #fff;
+  fill: #ffd7d7;
+}
+
+.nbme-nav li.selected .nbme-navnotes svg,
+.nbme-nav li:hover .nbme-navnotes svg {
+  fill: #fff;
+}
+
+.nbme-keybtn {
+  display: block;
+  margin: 2px 0 0 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nbme-keybtn:hover {
+  text-decoration: underline;
+}
+
+/* ---------- right: main column ---------- */
+
+.nbme-main {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* ---------- top bar ---------- */
+
+.nbme-topbar {
+  position: relative;
+  display: flex;
+  flex: 0 0 61px;
+  height: 61px;
+  align-items: center;
+  background: #004976;
+  color: #fff;
+}
+
+.nbme-itembox {
+  margin-left: 8px;
+  padding: 4px 10px;
+  border: 1px solid #fff;
+  box-shadow: 0 1px 1px #000;
+  font-size: 12pt;
+  line-height: 1.25;
+}
+
+.nbme-navmid {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 14px;
+}
+
+.nbme-navbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nbme-navbtn:hover:not(:disabled) svg {
+  color: #cfe2f3;
+}
+
+.nbme-navbtn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.nbme-counter {
+  min-width: 54px;
+  text-align: center;
+  font-size: 13pt;
+}
+
+.nbme-tools {
+  display: flex;
+  margin-left: auto;
+  padding-right: 10px;
+  gap: 4px;
+}
+
+.nbme-toolbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nbme-toolbtn:hover .nbme-toolicon {
+  background: #cfe2f3;
+}
+
+.nbme-toolicon {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: #fff;
+  color: #000;
+}
+
+/* ---------- question area ---------- */
+
+.nbme-question {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 18px 30px 24px 20px;
+  background: #fff;
+}
+
+.nbme-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 12pt;
+}
+
+.nbme-mark input {
+  width: 14px;
+  height: 14px;
+  margin: 0 2px 0 0;
+  cursor: pointer;
+}
+
+.nbme-mark svg {
+  fill: red;
+  stroke: #000;
+  transform: rotate(-21deg);
+}
+
+.nbme-stemwrap {
+  display: flex;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.nbme-stemseq {
+  flex: 0 0 auto;
+}
+
+.nbme-stemtext {
+  white-space: pre-line;
+}
+
+.nbme-optionoutline {
+  display: inline-block;
+  margin-top: 20px;
+  margin-bottom: 15px;
+  padding: 10px 0;
+  border: 1px solid #004976;
+}
+
+.nbme-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 5px 14px 5px 10px;
+}
+
+.nbme-optionlabel {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 5px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.nbme-optionlabel input[type='radio'] {
+  margin: 3px 0 0;
+  accent-color: #004976;
+}
+
+.nbme-optletter {
+  flex: 0 0 auto;
+}
+
+.nbme-opttext {
+  flex: 1 1 auto;
+  white-space: pre-line;
+}
+
+.nbme-option.struck .nbme-opttext,
+.nbme-option.struck .nbme-optletter {
+  opacity: 0.85;
+  text-decoration: line-through;
+}
+
+.nbme-strikeout {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #000;
+  cursor: pointer;
+}
+
+.nbme-strikeout:hover {
+  background: #e6eef4;
+}
+
+.nbme-strikeout[aria-pressed='true'] {
+  color: #004976;
+}
+
+.nbme-proceed {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid #2c6a94;
+  border-radius: 3px;
+  background: linear-gradient(#3f8ec4, #1f6596);
+  color: #fff;
+  font: inherit;
+  font-size: 11pt;
+  cursor: pointer;
+}
+
+.nbme-proceed:hover {
+  background: linear-gradient(#367fb0, #18547e);
+}
+
+/* ---------- bottom bar ---------- */
+
+.nbme-bottombar {
+  position: relative;
+  display: flex;
+  flex: 0 0 60px;
+  height: 60px;
+  align-items: center;
+  background: #004976;
+  color: #fff;
+}
+
+.nbme-timerbox {
+  margin-left: 10px;
+  padding: 3px 10px;
+  border: 1px solid #fff;
+  box-shadow: 0 1px 1px #000;
+  line-height: 1.3;
+}
+
+.nbme-timerlabel {
+  font-weight: 700;
+}
+
+.nbme-lockbtn {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nbme-endbtn {
+  display: flex;
+  margin-left: auto;
+  margin-right: 6px;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nbme-endbtn .x-octagon {
+  color: red;
+}
+
+.nbme-endbtn .x-inner {
+  position: absolute;
+  color: #fff;
+}
+
+.nbme-lockbtn:hover,
+.nbme-endbtn:hover {
+  color: #cfe2f3;
+}
+
+/* ---------- dark theme ---------- */
+
+.nbme.is-dark .nbme-nav {
+  border-right-color: #94eaff;
+  background: #000;
+  color: #94eaff;
+}
+
+.nbme.is-dark .nbme-dot {
+  background: #94eaff;
+}
+
+.nbme.is-dark .nbme-nav li.selected,
+.nbme.is-dark .nbme-nav li:hover {
+  background: #94eaff;
+  color: #000;
+  outline-color: #94eaff;
+}
+
+.nbme.is-dark .nbme-nav li.selected .nbme-dot,
+.nbme.is-dark .nbme-nav li:hover .nbme-dot {
+  background: #000;
+}
+
+.nbme.is-dark .nbme-topbar,
+.nbme.is-dark .nbme-bottombar {
+  background: #000;
+  color: #94eaff;
+}
+
+.nbme.is-dark .nbme-itembox,
+.nbme.is-dark .nbme-timerbox {
+  border-color: #94eaff;
+  box-shadow: none;
+}
+
+.nbme.is-dark .nbme-question {
+  background: #000;
+  color: #94eaff;
+}
+
+.nbme.is-dark .nbme-optionoutline {
+  border-color: #fff;
+}
+
+.nbme.is-dark .nbme-strikeout {
+  color: #94eaff;
+}
+
+.nbme.is-dark .nbme-toolicon {
+  background: #000;
+  color: #94eaff;
+  border: 1px solid #94eaff;
+}
+
+/* ---------- overlays & dialogs ---------- */
+
+.nbme-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.nbme-dialog {
+  position: relative;
+  display: flex;
+  max-width: 94vw;
+  max-height: 86vh;
+  flex-direction: column;
+  border: 3px solid #004976;
+  border-radius: 5px;
+  background: #d6dcec;
+  color: #000;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.nbme-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid #98a6c0;
+}
+
+.nbme-dialog-head h2 {
+  margin: 0;
+  font-size: 12pt;
+}
+
+.nbme-dialog-body {
+  overflow-y: auto;
+  padding: 14px 16px;
+}
+
+.nbme-close {
+  border: 0;
+  background: transparent;
+  color: #004976;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nbme-dialog .nbme-btn {
+  display: inline-block;
+  min-width: 120px;
+  margin: 4px 4px 0 0;
+  padding: 6px 12px;
+  border: 1px solid #004976;
+  border-radius: 4px;
+  background: #f0f0f0;
+  color: #000;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nbme-dialog .nbme-btn:hover {
+  background: #e2e9f2;
+}
+
+.nbme-dialog .nbme-btn-danger {
+  background: #d54a45;
+  color: #fff;
+}
+
+.nbme-dialog .nbme-btn-primary {
+  background: linear-gradient(#5490cc, #004976);
+  color: #fff;
+}
+
+/* settings menu */
+
+.nbme-settingsmenu {
+  position: fixed;
+  z-index: 70;
+  top: 58px;
+  right: 8px;
+  width: 190px;
+  border: 1px solid #000;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  font-size: 11pt;
+}
+
+.nbme-settingsmenu button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nbme-settingsmenu button:hover {
+  background: #dbe7f0;
+}
+
+.nbme-settingsmenu .nbme-submenu {
+  display: flex;
+  gap: 4px;
+  padding: 4px 10px 8px;
+  flex-wrap: wrap;
+}
+
+.nbme-settingsmenu .nbme-submenu button {
+  width: auto;
+  padding: 2px 6px;
+  border: 1px solid #004976;
+  border-radius: 3px;
+  font-size: 10pt;
+}
+
+.nbme-settingsmenu .nbme-submenu button.active {
+  background: #004976;
+  color: #fff;
+}
+
+/* notes / calculator */
+
+.nbme-notearea {
+  width: 420px;
+  max-width: 80vw;
+  height: 120px;
+  resize: none;
+  border: 1px solid #004976;
+  padding: 6px;
+  font: inherit;
+}
+
+.nbme-calc {
+  width: 260px;
+}
+
+.nbme-calc-display {
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid #000;
+  background: #fff;
+  text-align: right;
+  font-size: 14pt;
+  min-height: 32px;
+  overflow: hidden;
+}
+
+.nbme-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.nbme-calc-grid button {
+  padding: 8px 0;
+  border: 1px solid #6d7a86;
+  border-radius: 2px;
+  background: #c4c5c6;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nbme-calc-grid button:hover {
+  background: #59a8f7;
+}
+
+/* lab values */
+
+.nbme-labsearch {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 4px 6px;
+  border: 1px solid #004976;
+  font: inherit;
+}
+
+.nbme-labtable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10pt;
+  background: #fff;
+}
+
+.nbme-labtable th,
+.nbme-labtable td {
+  padding: 3px 6px;
+  border-bottom: 1px solid #c3cddb;
+  text-align: left;
+}
+
+.nbme-labtable th {
+  background: #004976;
+  color: #fff;
+}
+
+/* answer key */
+
+.nbme-keygrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 20px;
+  font-size: 11pt;
+}
+
+/* help */
+
+.nbme-help {
+  max-width: 640px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: #fff;
+  padding: 10px 14px;
+  line-height: 1.45;
+  font-size: 10.5pt;
+}
+
+.nbme-help h3 {
+  margin: 12px 0 4px;
+  font-size: 11pt;
+}
+
+/* lock overlay */
+
+.nbme-lockoverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: #004976;
+  color: #fff;
+}
+
+.nbme-lockoverlay h2 {
+  margin: 0;
+  font-size: 20pt;
 }

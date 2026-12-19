@@ -1,14 +1,25 @@
 'use client'
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Header from '@/components/header'
-import BlockTimer from '@/components/BlockTimer'
-import OptionManager from '@/components/OptionManager'
-import ReviewGrid from '@/components/ReviewGrid'
-import LabValuesModal from '@/components/LabValuesModal'
 import { scoreExam, saveAttempt } from '@/lib/scoring'
+import { pickBlock, BLOCK_SECONDS, QUESTIONS_PER_BLOCK } from '@/lib/exam-block'
+import { DEFAULT_LAB_VALUES } from '@/lib/labValues'
 import rawQuestions from '@/data/questions.json'
+import TopBar, { formatClock } from '@/components/nbme/TopBar'
+import StatusPanel from '@/components/nbme/StatusPanel'
+import BottomBar from '@/components/nbme/BottomBar'
+import QuestionPane from '@/components/nbme/QuestionPane'
+import SettingsMenu from '@/components/nbme/SettingsMenu'
+import {
+  NotesDialog,
+  CalculatorDialog,
+  LabValuesDialog,
+  HelpDialog,
+  EndBlockDialog,
+  KeyDialog,
+  LockOverlay,
+} from '@/components/nbme/Dialogs'
 
 type Question = {
   id: string
@@ -21,24 +32,39 @@ type Question = {
   subject?: string
 }
 
-const questions = rawQuestions as Question[]
-// Same pace as the real exam: 75 minutes per 40 questions.
-const BLOCK_SECONDS = Math.round((questions.length * 75 * 60) / 40)
+const allQuestions = rawQuestions as Question[]
+
+type Dialog = null | 'lab' | 'notes' | 'calc' | 'help' | 'key' | 'end'
 
 export default function ExamPage() {
   const router = useRouter()
+  // One block = a random 40-question sample from the bank, 75 minutes.
+  // Picked on the client only (after mount) so SSR and hydration match.
+  const [questions, setQuestions] = useState<Question[] | null>(null)
+  useEffect(() => {
+    setQuestions(pickBlock(allQuestions, QUESTIONS_PER_BLOCK))
+  }, [])
+
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [struck, setStruck] = useState<Record<string, string[]>>({})
   const [flagged, setFlagged] = useState<string[]>([])
-  const [labOpen, setLabOpen] = useState(false)
-  const [confirming, setConfirming] = useState(false)
+  const [notes, setNotes] = useState<Record<string, string>>({})
+
+  const [remaining, setRemaining] = useState(BLOCK_SECONDS)
+  const [showStrikeout, setShowStrikeout] = useState(true)
+  const [zoom, setZoom] = useState(100)
+  const [dark, setDark] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [dialog, setDialog] = useState<Dialog>(null)
+  const [locked, setLocked] = useState(false)
 
   const startedAt = useRef(Date.now())
   const latest = useRef({ answers, flagged })
   latest.current = { answers, flagged }
 
   const finish = useCallback(() => {
+    if (!questions || questions.length === 0) return
     const result = scoreExam(questions, latest.current.answers, latest.current.flagged)
     saveAttempt({
       ...result,
@@ -47,7 +73,42 @@ export default function ExamPage() {
       durationSeconds: BLOCK_SECONDS,
     })
     router.push('/dashboard')
-  }, [router])
+  }, [questions, router])
+
+  // Block countdown
+  useEffect(() => {
+    const id = setInterval(() => setRemaining((r) => Math.max(0, r - 1)), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    if (remaining === 0) finish()
+  }, [remaining, finish])
+
+  // Letter keys select an answer (NBME keyboard support)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (dialog || locked) return
+      const q = questions?.[index]
+      if (!q) return
+      const k = e.key.toUpperCase()
+      if (k.length === 1 && q.options[k]) {
+        setAnswers((prev) => ({ ...prev, [q.id]: k }))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [questions, index, dialog, locked])
+
+  if (questions === null) {
+    return (
+      <div className="nbme">
+        <div className="nbme-main" style={{ alignItems: 'center', justifyContent: 'center' }}>
+          <p>Loading exam…</p>
+        </div>
+      </div>
+    )
+  }
 
   if (questions.length === 0) {
     return <main className="p-8">No questions found. Check questions.jsonl.</main>
@@ -57,105 +118,131 @@ export default function ExamPage() {
   const isFlagged = flagged.includes(q.id)
   const unanswered = questions.length - Object.keys(answers).length
 
+  const goto = (i: number) => setIndex(Math.max(0, Math.min(questions.length - 1, i)))
+  const next = () => goto(index + 1)
+  const prev = () => goto(index - 1)
+
   const toggleStrike = (letter: string) =>
     setStruck((prev) => {
-      const current = prev[q.id] || []
+      const cur = prev[q.id] || []
       return {
         ...prev,
-        [q.id]: current.includes(letter) ? current.filter((l) => l !== letter) : [...current, letter],
+        [q.id]: cur.includes(letter) ? cur.filter((l) => l !== letter) : [...cur, letter],
       }
     })
 
   const toggleFlag = () =>
     setFlagged((prev) => (prev.includes(q.id) ? prev.filter((id) => id !== q.id) : [...prev, q.id]))
 
+  const saveNote = (text: string) => {
+    setNotes((prev) => {
+      const copy = { ...prev }
+      if (text.trim()) copy[q.id] = text
+      else delete copy[q.id]
+      return copy
+    })
+    setDialog(null)
+  }
+
+  const deleteNote = () => {
+    setNotes((prev) => {
+      const copy = { ...prev }
+      delete copy[q.id]
+      return copy
+    })
+    setDialog(null)
+  }
+
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Header subtitle={`Block 1 of 1 · Question ${index + 1} of ${questions.length}`}>
-        <BlockTimer duration={BLOCK_SECONDS} onComplete={finish} onWarning={() => {}} warnAt={10 * 60} />
-        <button
-          type="button"
-          onClick={() => setLabOpen(true)}
-          className="px-3 py-1 text-sm rounded bg-gray-600 hover:bg-gray-500"
-        >
-          Lab Values
-        </button>
-        <button
-          type="button"
-          onClick={toggleFlag}
-          aria-label={isFlagged ? 'Remove flag' : 'Flag for review'}
-          aria-pressed={isFlagged}
-          className={`px-3 py-1 text-sm rounded ${isFlagged ? 'bg-yellow-500 text-black' : 'bg-gray-600 hover:bg-gray-500'}`}
-        >
-          {isFlagged ? '★ Flagged' : '☆ Flag'}
-        </button>
-      </Header>
+    <div
+      className={`nbme${dark ? ' is-dark' : ''}`}
+      style={{ fontSize: `${Math.round(12 * (zoom / 100) * 100) / 100}pt` }}
+      data-theme={dark ? 'dark' : 'default'}
+    >
+      <StatusPanel
+        questions={questions}
+        index={index}
+        answers={answers}
+        flagged={flagged}
+        notes={notes}
+        onJump={goto}
+        onKey={() => setDialog('key')}
+      />
 
-      <main className="max-w-3xl mx-auto p-6 space-y-6">
-        <section className="bg-white rounded border border-gray-300 p-6">
-          <p className="text-gray-900 leading-relaxed">{q.stem}</p>
-        </section>
-
-        <OptionManager
-          options={q.options}
-          selected={answers[q.id] || null}
-          struck={struck[q.id] || []}
-          onSelect={(letter: string) => setAnswers((prev) => ({ ...prev, [q.id]: letter }))}
-          onToggleStrike={toggleStrike}
+      <div className="nbme-main">
+        <TopBar
+          index={index}
+          total={questions.length}
+          blockNumber={1}
+          blockTotal={1}
+          onPrev={prev}
+          onNext={next}
+          onLabValues={() => setDialog('lab')}
+          onNotes={() => setDialog('notes')}
+          onCalculator={() => setDialog('calc')}
+          onSettings={() => setSettingsOpen((v) => !v)}
         />
 
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            disabled={index === 0}
-            onClick={() => setIndex((i) => i - 1)}
-            className="px-4 py-2 rounded bg-white border border-gray-300 disabled:opacity-40"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            disabled={index === questions.length - 1}
-            onClick={() => setIndex((i) => i + 1)}
-            className="px-4 py-2 rounded bg-blue-600 text-white disabled:opacity-40"
-          >
-            Next
-          </button>
-        </div>
+        <QuestionPane
+          question={q}
+          index={index}
+          selected={answers[q.id] || null}
+          struck={struck[q.id] || []}
+          flagged={isFlagged}
+          showStrikeout={showStrikeout}
+          onSelect={(letter: string) => setAnswers((prev) => ({ ...prev, [q.id]: letter }))}
+          onToggleStrike={toggleStrike}
+          onToggleFlag={toggleFlag}
+          onProceed={next}
+        />
 
-        <section className="bg-white rounded border border-gray-300 p-4 space-y-4">
-          <ReviewGrid
-            questionIds={questions.map((x) => x.id)}
-            answers={answers}
-            flagged={flagged}
-            current={index}
-            onJump={setIndex}
-          />
-          {confirming ? (
-            <div className="flex items-center gap-3 text-sm">
-              <span>
-                {unanswered > 0 ? `${unanswered} question(s) unanswered. ` : ''}End the block and see your results?
-              </span>
-              <button type="button" onClick={finish} className="px-3 py-1 rounded bg-red-600 text-white">
-                Yes, end block
-              </button>
-              <button type="button" onClick={() => setConfirming(false)} className="px-3 py-1 rounded border border-gray-300">
-                Keep going
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirming(true)}
-              className="px-4 py-2 rounded bg-gray-800 text-white text-sm"
-            >
-              End Block
-            </button>
-          )}
-        </section>
-      </main>
+        <BottomBar
+          remaining={remaining}
+          dayRemaining={remaining}
+          onLock={() => setLocked(true)}
+          onEndBlock={() => setDialog('end')}
+        />
+      </div>
 
-      <LabValuesModal isOpen={labOpen} onClose={() => setLabOpen(false)} />
+      {settingsOpen ? (
+        <SettingsMenu
+          zoom={zoom}
+          onZoom={setZoom}
+          dark={dark}
+          onDark={setDark}
+          showStrikeout={showStrikeout}
+          onToggleStrikeout={() => setShowStrikeout((v) => !v)}
+          onHelp={() => setDialog('help')}
+          onClose={() => setSettingsOpen(false)}
+        />
+      ) : null}
+
+      {dialog === 'lab' ? <LabValuesDialog labData={DEFAULT_LAB_VALUES} onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'notes' ? (
+        <NotesDialog
+          initial={notes[q.id] || ''}
+          onSave={saveNote}
+          onDelete={deleteNote}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+
+      {dialog === 'calc' ? <CalculatorDialog onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'key' ? <KeyDialog questions={questions} onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'end' ? (
+        <EndBlockDialog
+          unanswered={unanswered}
+          onConfirm={finish}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
+
+      {locked ? <LockOverlay onUnlock={() => setLocked(false)} /> : null}
     </div>
   )
 }

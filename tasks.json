@@ -121,7 +121,7 @@
   },
   {
     "id": "usmle-3.1",
-    "title": "Block timers \u2014 75min \u00d7 7 blocks",
+    "title": "Block timers — 75min × 7 blocks",
     "description": "Server-authoritative timers, session recovery on refresh",
     "assignee": "usmle-engine",
     "status": "completed",
@@ -137,7 +137,7 @@
   },
   {
     "id": "usmle-3.2",
-    "title": "Navigation \u2014 block transitions, question flow, review grid",
+    "title": "Navigation — block transitions, question flow, review grid",
     "description": "Question flow, review grid navigation, block transitions",
     "assignee": "usmle-engine",
     "status": "completed",
@@ -169,7 +169,7 @@
   },
   {
     "id": "usmle-3.4",
-    "title": "Session recovery \u2014 refresh/resume, timer persistence, exam continuity",
+    "title": "Session recovery — refresh/resume, timer persistence, exam continuity",
     "description": "Timer persistence across refresh, exam continuity without auth",
     "assignee": "usmle-engine",
     "status": "completed",
@@ -278,5 +278,248 @@
     "metadata": {
       "phase": 5
     }
+  },
+  {
+    "id": "usmle-6.1",
+    "title": "Tag question bank: system, discipline, physician task",
+    "description": "Classify all 844 questions into the NBME CBSSA content areas: 9 systems, 9 disciplines, 3 physician tasks. Add system_tag, discipline_tag, physician_task fields to questions.jsonl.",
+    "assignee": "usmle-ingest",
+    "status": "completed",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 6,
+      "completedAt": "2026-12-19T22:15:11.896Z"
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:15:11.896Z"
+  },
+  {
+    "id": "usmle-6.2",
+    "title": "Write answer rationales for the question bank",
+    "description": "Add explanation (why correct), distractor notes, and educational objective to each question. Flag low-confidence items for review.",
+    "assignee": "usmle-ingest",
+    "status": "pending",
+    "priority": "medium",
+    "dependsOn": [
+      "usmle-6.1"
+    ],
+    "metadata": {
+      "phase": 6
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-7.1",
+    "title": "Full 7-block x 40-question exam flow",
+    "description": "Complete CBSSA-style exam: 7 blocks of 40 questions (280 total) with block transitions and optional breaks.",
+    "assignee": "usmle-engine",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-3.1"
+    ],
+    "metadata": {
+      "phase": 7
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-7.2",
+    "title": "Pause/Resume and session recovery",
+    "description": "Pause stops the timer and exits; resume returns to the same block/question. Persist block state so a reload does not lose progress.",
+    "assignee": "usmle-engine",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 7
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-7.3",
+    "title": "Per-question time tracking",
+    "description": "Record time spent on each question; store with the answer for the review screen and score report.",
+    "assignee": "usmle-engine",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 7
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-7.4",
+    "title": "Question-level review screen",
+    "description": "After End Block: review every item with your answer, correct answer, time spent, rationale and the block score.",
+    "assignee": "usmle-ui",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-7.3",
+      "usmle-6.2"
+    ],
+    "metadata": {
+      "phase": 7
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-8.1",
+    "title": "Equated percent correct score model + likely range + pass probability",
+    "description": "Replace raw percent with an EPC-style score (0-100), likely range (±4), Step 1 low-pass band on a 0-100 strip, and an estimated probability of passing (1-99%).",
+    "assignee": "usmle-engine",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-6.1"
+    ],
+    "metadata": {
+      "phase": 8
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-8.2",
+    "title": "Content-area score report",
+    "description": "Report per Physician Task / System / Discipline: your EPC score, comparison-group average, Lower/Same/Higher, and % of questions. Mirrors the CBSSA Examinee Performance Report.",
+    "assignee": "usmle-ui",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-8.1"
+    ],
+    "metadata": {
+      "phase": 8
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-8.3",
+    "title": "Longitudinal report and graphs",
+    "description": "Attempt history table + overall and per-content-area longitudinal graphs with precision lines and comparison average.",
+    "assignee": "usmle-ui",
+    "status": "pending",
+    "priority": "medium",
+    "dependsOn": [
+      "usmle-8.2"
+    ],
+    "metadata": {
+      "phase": 8
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-9.1",
+    "title": "Supabase persistence for attempts",
+    "description": "Store attempts, answers and per-question timings in Supabase instead of (or in addition to) localStorage.",
+    "assignee": "usmle-db",
+    "status": "pending",
+    "priority": "medium",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 9
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-9.2",
+    "title": "Re-enable shared-password auth",
+    "description": "Add the shared password gate back now that core exam flow is done.",
+    "assignee": "usmle-lead",
+    "status": "pending",
+    "priority": "medium",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 9
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-9.3",
+    "title": "Deploy to Vercel",
+    "description": "Configure env vars and verify the production build/deploy.",
+    "assignee": "usmle-lead",
+    "status": "pending",
+    "priority": "medium",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 9
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-10.1",
+    "title": "Tests for scoring, pause/resume, report math",
+    "description": "Extend Jest suite for EPC scoring, pause/resume recovery, and score-report calculations.",
+    "assignee": "usmle-qa",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-8.1",
+      "usmle-7.2"
+    ],
+    "metadata": {
+      "phase": 10
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-10.2",
+    "title": "Accessibility and keyboard pass",
+    "description": "Keyboard navigation, ARIA labels and contrast pass across the exam and report screens.",
+    "assignee": "usmle-qa",
+    "status": "pending",
+    "priority": "medium",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 10
+    },
+    "createdAt": "2026-12-19T22:00:05.068Z",
+    "updatedAt": "2026-12-19T22:00:05.068Z"
+  },
+  {
+    "id": "usmle-9.4",
+    "title": "Push project to GitHub repo (rohitgejje/usmle-prep)",
+    "description": "Commit all current work (NBME UI, 844 official questions, exam block) and push to the GitHub repo. Remote already set to https://github.com/rohitgejje/usmle-prep.git.",
+    "assignee": "usmle-lead",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [],
+    "metadata": {
+      "phase": 9
+    },
+    "createdAt": "2026-12-19T22:04:13.625Z",
+    "updatedAt": "2026-12-19T22:04:13.625Z"
+  },
+  {
+    "id": "usmle-9.5",
+    "title": "Get the site online — Vercel deploy from GitHub",
+    "description": "Connect the GitHub repo rohitgejje/usmle-prep to Vercel, set env vars (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, OPENROUTER_API_KEY, OPENROUTER_MODEL, NEXT_PUBLIC_APP_URL), deploy and verify the live URL (/ , /exam, /dashboard).",
+    "assignee": "usmle-lead",
+    "status": "pending",
+    "priority": "high",
+    "dependsOn": [
+      "usmle-9.4"
+    ],
+    "metadata": {
+      "phase": 9
+    },
+    "createdAt": "2026-12-19T22:04:13.625Z",
+    "updatedAt": "2026-12-19T22:04:13.625Z"
   }
 ]
