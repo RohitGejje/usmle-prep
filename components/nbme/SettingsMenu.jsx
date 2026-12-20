@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import { Icon } from './TopBar'
 
-/** NBME Settings dropdown: Resize Text, Color Theme, Show/Hide Strikeout, Help. */
+/** NBME Settings dropdown: Resize Text, Color Theme, Interface, Strikeout, Help. */
 export default function SettingsMenu({
   zoom,
   onZoom,
@@ -12,11 +12,17 @@ export default function SettingsMenu({
   onToggleStrikeout,
   onHelp,
   onClose,
+  mode = 'nbme',
+  onMode,
 }) {
   const [submenu, setSubmenu] = useState(null)
 
   return (
-    <div className="nbme-settingsmenu" role="menu" aria-label="Settings">
+    <div
+      className={`nbme-settingsmenu${mode === 'modern' ? ' is-modern' : ''}`}
+      role="menu"
+      aria-label="Settings"
+    >
       <button
         type="button"
         role="menuitem"
@@ -45,37 +51,76 @@ export default function SettingsMenu({
         </div>
       ) : null}
 
+      {mode === 'nbme' ? (
+        <>
+          <button
+            type="button"
+            role="menuitem"
+            aria-haspopup="true"
+            aria-expanded={submenu === 'theme'}
+            onClick={() => setSubmenu(submenu === 'theme' ? null : 'theme')}
+          >
+            <span>Color Theme</span>
+            <Icon name="caretRight" size={12} />
+          </button>
+          {submenu === 'theme' ? (
+            <div className="nbme-submenu">
+              <button
+                type="button"
+                className={!dark ? 'active' : ''}
+                onClick={() => {
+                  onDark(false)
+                  onClose?.()
+                }}
+              >
+                Default
+              </button>
+              <button
+                type="button"
+                className={dark ? 'active' : ''}
+                onClick={() => {
+                  onDark(true)
+                  onClose?.()
+                }}
+              >
+                Dark Theme
+              </button>
+            </div>
+          ) : null}
+        </>
+      ) : null}
+
       <button
         type="button"
         role="menuitem"
         aria-haspopup="true"
-        aria-expanded={submenu === 'theme'}
-        onClick={() => setSubmenu(submenu === 'theme' ? null : 'theme')}
+        aria-expanded={submenu === 'interface'}
+        onClick={() => setSubmenu(submenu === 'interface' ? null : 'interface')}
       >
-        <span>Color Theme</span>
+        <span>Interface</span>
         <Icon name="caretRight" size={12} />
       </button>
-      {submenu === 'theme' ? (
+      {submenu === 'interface' ? (
         <div className="nbme-submenu">
           <button
             type="button"
-            className={!dark ? 'active' : ''}
+            className={mode === 'modern' ? 'active' : ''}
             onClick={() => {
-              onDark(false)
+              onMode?.('modern')
               onClose?.()
             }}
           >
-            Default
+            Modern
           </button>
           <button
             type="button"
-            className={dark ? 'active' : ''}
+            className={mode === 'nbme' ? 'active' : ''}
             onClick={() => {
-              onDark(true)
+              onMode?.('nbme')
               onClose?.()
             }}
           >
-            Dark Theme
+            NBME
           </button>
         </div>
       ) : null}

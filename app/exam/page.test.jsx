@@ -22,10 +22,10 @@ test('shows the first question of a block with its options and a running timer',
   expect(screen.getByRole('timer', { name: /Time remaining/ })).toBeInTheDocument()
 })
 
-test('top bar shows Item 1 of 40 and Block 1 of 1', () => {
+test('top bar shows the question counter', () => {
   render(<ExamPage />)
-  expect(screen.getByText(/Item: 1 of 40/)).toBeInTheDocument()
-  expect(screen.getByText(/Block: 1 of 1/)).toBeInTheDocument()
+  expect(screen.getByText('1 / 40')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar', { name: /Answered questions/i })).toBeInTheDocument()
 })
 
 test('can select, strikeout, mark and navigate between questions', () => {
@@ -48,6 +48,17 @@ test('can select, strikeout, mark and navigate between questions', () => {
   expect(screen.getByText(questions[0].stem)).toBeInTheDocument()
 })
 
+test('the question palette opens and jumps to another question', () => {
+  render(<ExamPage />)
+  fireEvent.click(screen.getByRole('button', { name: /Question palette/i }))
+  const dialog = screen.getByRole('dialog', { name: 'Question palette' })
+  expect(within(dialog).getAllByRole('button', { name: /^Question \d+/ })).toHaveLength(40)
+
+  fireEvent.click(within(dialog).getByRole('button', { name: /Question 3, unanswered/i }))
+  expect(screen.getByText(questions[2].stem)).toBeInTheDocument()
+  expect(screen.queryByRole('dialog', { name: 'Question palette' })).not.toBeInTheDocument()
+})
+
 test('ending the block warns about unanswered items and goes to the dashboard', () => {
   render(<ExamPage />)
   const correctIndex = Object.keys(questions[0].options).indexOf(questions[0].correct_answer)
@@ -63,12 +74,35 @@ test('ending the block warns about unanswered items and goes to the dashboard', 
   expect(saved[0]).toMatchObject({ total: 40, answered: 1, correct: 1 })
 })
 
-test('notes dialog saves a note and shows it in the status panel', () => {
+test('notes dialog saves a note and shows it in the question palette', () => {
   render(<ExamPage />)
   fireEvent.click(screen.getByRole('button', { name: /Notes/i }))
   const dialog = screen.getByRole('dialog', { name: 'Notes' })
   fireEvent.change(within(dialog).getByLabelText('Notes'), { target: { value: 'look at this again' } })
   fireEvent.click(within(dialog).getByRole('button', { name: 'Save and Close' }))
 
+  fireEvent.click(screen.getByRole('button', { name: /Question palette/i }))
   expect(screen.getByLabelText(/Question 1, unanswered, has note/i)).toBeInTheDocument()
+})
+
+test('settings can switch to the NBME replica interface and back', () => {
+  render(<ExamPage />)
+  // default is the modern interface
+  expect(screen.getByText('1 / 40')).toBeInTheDocument()
+  expect(screen.queryByText(/Item: 1 of 40/)).not.toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: /Interface/i }))
+  fireEvent.click(screen.getByRole('button', { name: 'NBME' }))
+
+  expect(screen.getByText(/Item: 1 of 40/)).toBeInTheDocument()
+  expect(screen.getByText(/Block: 1 of 1/)).toBeInTheDocument()
+  expect(window.localStorage.getItem('usmle-prep:exam-mode')).toBe('nbme')
+
+  // and back to modern
+  fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: /Interface/i }))
+  fireEvent.click(screen.getByRole('button', { name: 'Modern' }))
+  expect(screen.getByText('1 / 40')).toBeInTheDocument()
+  expect(window.localStorage.getItem('usmle-prep:exam-mode')).toBe('modern')
 })

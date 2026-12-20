@@ -11,6 +11,7 @@ import StatusPanel from '@/components/nbme/StatusPanel'
 import BottomBar from '@/components/nbme/BottomBar'
 import QuestionPane from '@/components/nbme/QuestionPane'
 import SettingsMenu from '@/components/nbme/SettingsMenu'
+import ModernExam from '@/components/modern/ModernExam'
 import {
   NotesDialog,
   CalculatorDialog,
@@ -59,6 +60,26 @@ export default function ExamPage() {
   const [dialog, setDialog] = useState<Dialog>(null)
   const [locked, setLocked] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
+  const [mode, setMode] = useState<'modern' | 'nbme'>('modern')
+
+  // Restore the chosen exam interface (Modern by default, NBME replica optional)
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem('usmle-prep:exam-mode')
+      if (stored === 'nbme' || stored === 'modern') setMode(stored)
+    } catch {
+      /* storage unavailable — keep default */
+    }
+  }, [])
+
+  const changeMode = (m: 'modern' | 'nbme') => {
+    setMode(m)
+    try {
+      window.localStorage.setItem('usmle-prep:exam-mode', m)
+    } catch {
+      /* ignore */
+    }
+  }
 
   const startedAt = useRef(Date.now())
   const latest = useRef({ answers, flagged })
@@ -154,6 +175,82 @@ export default function ExamPage() {
     setDialog(null)
   }
 
+  const dialogs = (
+    <>
+      {settingsOpen ? (
+        <SettingsMenu
+          zoom={zoom}
+          onZoom={setZoom}
+          dark={dark}
+          onDark={setDark}
+          showStrikeout={showStrikeout}
+          onToggleStrikeout={() => setShowStrikeout((v) => !v)}
+          onHelp={() => setDialog('help')}
+          onClose={() => setSettingsOpen(false)}
+          mode={mode}
+          onMode={changeMode}
+        />
+      ) : null}
+
+      {dialog === 'lab' ? <LabValuesDialog labData={DEFAULT_LAB_VALUES} onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'notes' ? (
+        <NotesDialog
+          initial={notes[q.id] || ''}
+          onSave={saveNote}
+          onDelete={deleteNote}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+
+      {dialog === 'calc' ? <CalculatorDialog onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'key' ? <KeyDialog questions={questions} onClose={() => setDialog(null)} /> : null}
+
+      {dialog === 'end' ? (
+        <EndBlockDialog
+          unanswered={unanswered}
+          onConfirm={finish}
+          onCancel={() => setDialog(null)}
+        />
+      ) : null}
+
+      {locked ? <LockOverlay onUnlock={() => setLocked(false)} /> : null}
+    </>
+  )
+
+  if (mode === 'modern') {
+    return (
+      <>
+        <ModernExam
+          questions={questions}
+          index={index}
+          answers={answers}
+          struck={struck}
+          flagged={flagged}
+          notes={notes}
+          remaining={remaining}
+          showStrikeout={showStrikeout}
+          zoom={zoom}
+          onSelect={(letter: string) => setAnswers((prev) => ({ ...prev, [q.id]: letter }))}
+          onToggleStrike={toggleStrike}
+          onToggleFlag={toggleFlag}
+          onGoto={goto}
+          onNext={next}
+          onPrev={prev}
+          onLabValues={() => setDialog('lab')}
+          onNotes={() => setDialog('notes')}
+          onCalculator={() => setDialog('calc')}
+          onSettings={() => setSettingsOpen((v) => !v)}
+          onEndBlock={() => setDialog('end')}
+        />
+        {dialogs}
+      </>
+    )
+  }
+
   return (
     <div
       className={`nbme${dark ? ' is-dark' : ''}`}
@@ -218,45 +315,7 @@ export default function ExamPage() {
         />
       </div>
 
-      {settingsOpen ? (
-        <SettingsMenu
-          zoom={zoom}
-          onZoom={setZoom}
-          dark={dark}
-          onDark={setDark}
-          showStrikeout={showStrikeout}
-          onToggleStrikeout={() => setShowStrikeout((v) => !v)}
-          onHelp={() => setDialog('help')}
-          onClose={() => setSettingsOpen(false)}
-        />
-      ) : null}
-
-      {dialog === 'lab' ? <LabValuesDialog labData={DEFAULT_LAB_VALUES} onClose={() => setDialog(null)} /> : null}
-
-      {dialog === 'notes' ? (
-        <NotesDialog
-          initial={notes[q.id] || ''}
-          onSave={saveNote}
-          onDelete={deleteNote}
-          onClose={() => setDialog(null)}
-        />
-      ) : null}
-
-      {dialog === 'calc' ? <CalculatorDialog onClose={() => setDialog(null)} /> : null}
-
-      {dialog === 'help' ? <HelpDialog onClose={() => setDialog(null)} /> : null}
-
-      {dialog === 'key' ? <KeyDialog questions={questions} onClose={() => setDialog(null)} /> : null}
-
-      {dialog === 'end' ? (
-        <EndBlockDialog
-          unanswered={unanswered}
-          onConfirm={finish}
-          onCancel={() => setDialog(null)}
-        />
-      ) : null}
-
-      {locked ? <LockOverlay onUnlock={() => setLocked(false)} /> : null}
+      {dialogs}
     </div>
   )
 }
