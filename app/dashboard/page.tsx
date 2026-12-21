@@ -1,12 +1,16 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import Header from '@/components/header'
+import AuthMenu from '@/components/auth-menu'
 import { loadAttempts, percent } from '@/lib/scoring'
+import { supabase } from '@/lib/supabase'
+import { fetchAttemptsFromSupabase } from '@/lib/attempts'
 
 type Bucket = { correct: number; total: number }
 type Attempt = {
+  id?: string
   total: number
   answered: number
   correct: number
@@ -66,17 +70,60 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
 
 export default function DashboardPage() {
   const [attempts, setAttempts] = useState<Attempt[] | null>(null)
+  const [synced, setSynced] = useState(false)
+
+  const load = useCallback(async () => {
+    if (!supabase) {
+      setAttempts(loadAttempts() as Attempt[])
+      return
+    }
+    try {
+      const remote = await fetchAttemptsFromSupabase()
+      if (remote) {
+        setAttempts(remote as Attempt[])
+        setSynced(true)
+      } else {
+        // Signed out → local-only history
+        setAttempts(loadAttempts() as Attempt[])
+        setSynced(false)
+      }
+    } catch {
+      setAttempts(loadAttempts() as Attempt[])
+      setSynced(false)
+    }
+  }, [])
 
   useEffect(() => {
-    setAttempts(loadAttempts() as Attempt[])
-  }, [])
+    load()
+  }, [load])
+
+  // Reload when the user signs in / signs out (the header AuthMenu triggers it)
+  useEffect(() => {
+    if (!supabase) return undefined
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') load()
+    })
+    return () => sub.subscription.unsubscribe()
+  }, [load])
 
   const latest = attempts && attempts.length > 0 ? attempts[0] : null
 
   return (
     <div className="min-h-screen bg-[#f6f8fb]">
-      <Header subtitle="Dashboard" />
+      <Header subtitle="Dashboard">
+        <AuthMenu />
+      </Header>
       <main className="mx-auto max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+        {synced ? (
+          <p className="text-xs text-slate-500">History synced to your account — available on every device.</p>
+        ) : supabase ? (
+          <p className="text-xs text-slate-500">
+            <Link href="/login" className="font-medium text-[#004976] underline">
+              Sign in
+            </Link>{' '}
+            to keep your exam history on every device.
+          </p>
+        ) : null}
         {attempts === null ? (
           <p className="text-slate-500">Loading…</p>
         ) : !latest ? (
@@ -135,7 +182,7 @@ export default function DashboardPage() {
                 <h2 className="mb-2 text-sm font-semibold text-slate-900">Previous attempts</h2>
                 <ul className="divide-y divide-slate-100 text-sm">
                   {attempts.slice(1).map((a) => (
-                    <li key={a.finishedAt} className="flex items-center justify-between gap-3 py-2.5">
+                    <li key={a.id ?? a.finishedAt} className="flex items-center justify-between gap-3 py-2.5">
                       <span className="text-slate-600">
                         {new Date(a.finishedAt).toLocaleString()}
                       </span>

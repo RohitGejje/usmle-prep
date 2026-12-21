@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { scoreExam, saveAttempt } from '@/lib/scoring'
+import { saveAttemptToSupabase } from '@/lib/attempts'
 import { pickBlock, BLOCK_SECONDS, QUESTIONS_PER_BLOCK } from '@/lib/exam-block'
 import { DEFAULT_LAB_VALUES } from '@/lib/labValues'
 import rawQuestions from '@/data/questions.json'
@@ -51,6 +52,7 @@ export default function ExamPage() {
   const [struck, setStruck] = useState<Record<string, string[]>>({})
   const [flagged, setFlagged] = useState<string[]>([])
   const [notes, setNotes] = useState<Record<string, string>>({})
+  const [timeByQuestion, setTimeByQuestion] = useState<Record<string, number>>({})
 
   const [remaining, setRemaining] = useState(BLOCK_SECONDS)
   const [showStrikeout, setShowStrikeout] = useState(true)
@@ -84,16 +86,35 @@ export default function ExamPage() {
   const startedAt = useRef(Date.now())
   const latest = useRef({ answers, flagged })
   latest.current = { answers, flagged }
+  const notesRef = useRef(notes)
+  notesRef.current = notes
+  const timeRef = useRef(timeByQuestion)
+  timeRef.current = timeByQuestion
 
   const finish = useCallback(() => {
     if (!questions || questions.length === 0) return
     const result = scoreExam(questions, latest.current.answers, latest.current.flagged)
-    saveAttempt({
+    const attempt = {
       ...result,
+      startedAt: new Date(startedAt.current).toISOString(),
       finishedAt: new Date().toISOString(),
       secondsUsed: Math.round((Date.now() - startedAt.current) / 1000),
       durationSeconds: BLOCK_SECONDS,
-    })
+    }
+    saveAttempt(attempt)
+
+    // Cross-device history: write-through when signed in (silently skipped otherwise)
+    const answerRows = questions.map((qq, i) => ({
+      question_id: qq.id,
+      position: i,
+      selected: latest.current.answers[qq.id] ?? null,
+      is_correct: latest.current.answers[qq.id] === qq.correct_answer,
+      time_spent_seconds: timeRef.current[qq.id] || 0,
+      flagged: latest.current.flagged.includes(qq.id),
+      note: notesRef.current[qq.id] || null,
+    }))
+    saveAttemptToSupabase(attempt, answerRows).catch(() => {})
+
     router.push('/dashboard')
   }, [questions, router])
 
@@ -102,6 +123,16 @@ export default function ExamPage() {
     const id = setInterval(() => setRemaining((r) => Math.max(0, r - 1)), 1000)
     return () => clearInterval(id)
   }, [])
+
+  // Per-question time spent (seconds) — used for answer history + analytics
+  useEffect(() => {
+    const current = questions?.[index]
+    if (!current) return undefined
+    const id = setInterval(() => {
+      setTimeByQuestion((prev) => ({ ...prev, [current.id]: (prev[current.id] || 0) + 1 }))
+    }, 1000)
+    return () => clearInterval(id)
+  }, [questions, index])
 
   useEffect(() => {
     if (remaining === 0) finish()

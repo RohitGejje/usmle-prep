@@ -424,14 +424,14 @@
     "title": "Supabase persistence for attempts",
     "description": "Store attempts, answers and per-question timings in Supabase instead of (or in addition to) localStorage.",
     "assignee": "usmle-db",
-    "status": "pending",
+    "status": "completed",
     "priority": "medium",
     "dependsOn": [],
     "metadata": {
       "phase": 9
     },
     "createdAt": "2026-12-19T22:00:05.068Z",
-    "updatedAt": "2026-12-19T22:00:05.068Z"
+    "updatedAt": "2026-12-21T18:21:07.481Z"
   },
   {
     "id": "usmle-9.2",
