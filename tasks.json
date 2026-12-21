@@ -345,14 +345,14 @@
     "title": "Per-question time tracking",
     "description": "Record time spent on each question; store with the answer for the review screen and score report.",
     "assignee": "usmle-engine",
-    "status": "pending",
+    "status": "completed",
     "priority": "high",
     "dependsOn": [],
     "metadata": {
       "phase": 7
     },
     "createdAt": "2026-12-19T22:00:05.068Z",
-    "updatedAt": "2026-12-19T22:00:05.068Z"
+    "updatedAt": "2026-12-21T19:03:01.204Z"
   },
   {
     "id": "usmle-7.4",
